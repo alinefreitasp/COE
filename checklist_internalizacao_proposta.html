@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist - Reunião de Internalização da Proposta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 16px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .section-header:hover {
+            background: #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .section-counter {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .section-items {
+            padding-left: 16px;
+        }
+
+        .section-items.collapsed {
+            display: none;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f8fafc;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            margin-top: 2px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            color: #334155;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .checkbox-item.checked label {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+
+        .tag.rfp {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .description {
+            font-size: 13px;
+            color: #64748b;
+            font-style: italic;
+            margin-top: 4px;
+            padding-left: 32px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            padding: 20px 30px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .toggle-icon {
+            transition: transform 0.2s;
+        }
+
+        .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .proposta-field {
+            padding: 20px 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .proposta-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .proposta-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #1e293b;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .proposta-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .proposta-input::placeholder {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Checklist: Reunião de Internalização da Proposta</h1>
+            <p>Roteiro de validação AMcom</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">Concluídos</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="totalCount">25</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="percentageCount">0%</div>
+                <div class="stat-label">Progresso</div>
+            </div>
+        </div>
+
+        <div class="proposta-field">
+            <label class="proposta-label" for="propostaInput">Proposta:</label>
+            <input 
+                type="text" 
+                id="propostaInput" 
+                class="proposta-input" 
+                placeholder="Digite o nome da oportunidade..."
+                oninput="savePropostaName()"
+            >
+        </div>
+
+        <div class="content">
+            <!-- Contexto da demanda -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Contexto da demanda</span>
+                    <span class="section-counter"><span class="section-done">0</span>/6 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c1" onchange="updateProgress()">
+                        <label for="c1">Apresentação do cliente e contexto do negócio</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c2" onchange="updateProgress()">
+                        <label for="c2">Descrição da necessidade / dor do cliente</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c3" onchange="updateProgress()">
+                        <label for="c3">Escopo esperado da solução (o que está dentro e fora)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c4" onchange="updateProgress()">
+                        <label for="c4">Esta proposta deverá ser validada com a Diretoria Comercial e Técnica? <span class="tag">estratégica</span></label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c5" onchange="updateProgress()">
+                        <label for="c5">Cliente sinalizou alguma expectativa / limitação de custo (R$)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="c6" onchange="updateProgress()">
+                        <label for="c6">Cliente sinalizou alguma expectativa / limitação de prazo para entrega do projeto</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estratégia de execução -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Estratégia de execução</span>
+                    <span class="section-counter"><span class="section-done">0</span>/5 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="e1" onchange="updateProgress()">
+                        <label for="e1">Quais os tipos de propostas serão oferecidos? Ofereceremos mais de um formato?</label>
+                    </div>
+                    <div class="description">Escopo Fechado, Escopo Referência, Consultoria, Squad Ágil, AMS, etc.</div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="e2" onchange="updateProgress()">
+                        <label for="e2">Definição da abordagem técnica macro</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="e3" onchange="updateProgress()">
+                        <label for="e3">Alinhamento de premissas e restrições conhecidas</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="e4" onchange="updateProgress()">
+                        <label for="e4">Identificação de riscos iniciais e pontos de atenção</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="e5" onchange="updateProgress()">
+                        <label for="e5">Definição dos responsáveis por cada frente (técnica e comercial)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datas e prazos -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Datas e prazos</span>
+                    <span class="section-counter"><span class="section-done">0</span>/6 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d1" onchange="updateProgress()">
+                        <label for="d1">Expectativa do cliente: data máxima de recebimento da proposta</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d2" onchange="updateProgress()">
+                        <label for="d2">Definição da data de entrega da proposta técnica</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d3" onchange="updateProgress()">
+                        <label for="d3">Definição da data de entrega da proposta comercial</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d4" onchange="updateProgress()">
+                        <label for="d4">Agenda de validação da estratégia técnica com diretoria (se necessário) <span class="tag">diretoria</span></label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d5" onchange="updateProgress()">
+                        <label for="d5">Agenda de validação da estratégia comercial com diretoria (se necessário) <span class="tag">diretoria</span></label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="d6" onchange="updateProgress()">
+                        <label for="d6">Definição de data para revisão interna antes da entrega ao cliente</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comunicação e envolvidos -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Comunicação e envolvidos</span>
+                    <span class="section-counter"><span class="section-done">0</span>/3 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="com1" onchange="updateProgress()">
+                        <label for="com1">Criação do grupo/chat com todos os envolvidos na proposta</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="com2" onchange="updateProgress()">
+                        <label for="com2">Definição dos envolvidos e suas responsabilidades</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="com3" onchange="updateProgress()">
+                        <label for="com3">Necessita apoio externo da operação? Quem?</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alinhamento final -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Alinhamento final</span>
+                    <span class="section-counter"><span class="section-done">0</span>/3 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="a1" onchange="updateProgress()">
+                        <label for="a1">Dúvidas e pontos em aberto registrados</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="a2" onchange="updateProgress()">
+                        <label for="a2">Próximos passos claros para cada responsável</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="a3" onchange="updateProgress()">
+                        <label for="a3">Confirmação do entendimento de todos os envolvidos</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Para uso em RFPs -->
+            <div class="section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-title">Para uso em RFPs <span class="tag rfp">RFP</span></span>
+                    <span class="section-counter"><span class="section-done">0</span>/2 ▼</span>
+                </div>
+                <div class="section-items">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="r1" onchange="updateProgress()">
+                        <label for="r1">Todos os perfis são conhecidos na lista da AMcom?</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="r2" onchange="updateProgress()">
+                        <label for="r2">Quais documentações precisam ser levantadas? Quem ficará responsável por cada uma?</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="resetAll()">Limpar Tudo</button>
+            <button class="btn btn-primary" onclick="saveProgress()">Salvar Progresso</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Carregar progresso salvo
+        window.onload = function() {
+            loadProgress();
+            loadPropostaName();
+            updateProgress();
+        };
+
+        function savePropostaName() {
+            const propostaName = document.getElementById('propostaInput').value;
+            localStorage.setItem('propostaName', propostaName);
+        }
+
+        function loadPropostaName() {
+            const saved = localStorage.getItem('propostaName');
+            if (saved) {
+                document.getElementById('propostaInput').value = saved;
+            }
+        }
+
+        function toggleSection(header) {
+            const items = header.nextElementSibling;
+            items.classList.toggle('collapsed');
+            const icon = header.querySelector('.section-counter');
+            icon.innerHTML = items.classList.contains('collapsed') 
+                ? icon.innerHTML.replace('▼', '▶') 
+                : icon.innerHTML.replace('▶', '▼');
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const total = checkboxes.length;
+            let completed = 0;
+
+            checkboxes.forEach(checkbox => {
+                const item = checkbox.parentElement;
+                if (checkbox.checked) {
+                    item.classList.add('checked');
+                    completed++;
+                } else {
+                    item.classList.remove('checked');
+                }
+            });
+
+            // Atualizar contadores por seção
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                const sectionCheckboxes = section.querySelectorAll('input[type="checkbox"]');
+                const sectionCompleted = Array.from(sectionCheckboxes).filter(cb => cb.checked).length;
+                const sectionDone = section.querySelector('.section-done');
+                if (sectionDone) {
+                    sectionDone.textContent = sectionCompleted;
+                }
+            });
+
+            const percentage = Math.round((completed / total) * 100);
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('percentageCount').textContent = percentage + '%';
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function resetAll() {
+            if (confirm('Tem certeza que deseja limpar todo o progresso?')) {
+                const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(checkbox => checkbox.checked = false);
+                document.getElementById('propostaInput').value = '';
+                updateProgress();
+                localStorage.removeItem('checklistProgress');
+                localStorage.removeItem('propostaName');
+            }
+        }
+
+        function saveProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const progress = {};
+            checkboxes.forEach(checkbox => {
+                progress[checkbox.id] = checkbox.checked;
+            });
+            localStorage.setItem('checklistProgress', JSON.stringify(progress));
+            
+            // Gerar PDF
+            generatePDF();
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Configurações
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 20;
+            const lineHeight = 7;
+            let yPosition = margin;
+            
+            // Título
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('Checklist: Reunião de Internalização da Proposta', margin, yPosition);
+            yPosition += 8;
+            
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('Roteiro de validação AMcom', margin, yPosition);
+            yPosition += 10;
+            
+            // Nome da Proposta
+            const propostaName = document.getElementById('propostaInput').value;
+            if (propostaName) {
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'bold');
+                doc.text('Proposta: ', margin, yPosition);
+                doc.setFont(undefined, 'normal');
+                const propostaLines = doc.splitTextToSize(propostaName, pageWidth - margin * 2 - 20);
+                doc.text(propostaLines, margin + 22, yPosition);
+                yPosition += (propostaLines.length * 6) + 5;
+            }
+            
+            // Data de geração
+            const now = new Date();
+            const dataFormatada = now.toLocaleDateString('pt-BR', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text(`Gerado em: ${dataFormatada}`, margin, yPosition);
+            yPosition += 10;
+            
+            // Estatísticas
+            const total = document.querySelectorAll('input[type="checkbox"]').length;
+            const completed = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(0);
+            doc.setFont(undefined, 'bold');
+            doc.text(`Progresso: ${completed}/${total} itens concluídos (${percentage}%)`, margin, yPosition);
+            yPosition += 10;
+            
+            // Linha separadora
+            doc.setDrawColor(200);
+            doc.line(margin, yPosition, pageWidth - margin, yPosition);
+            yPosition += 8;
+            
+            // Processar seções
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach((section, index) => {
+                // Verificar se precisa de nova página
+                if (yPosition > pageHeight - 40) {
+                    doc.addPage();
+                    yPosition = margin;
+                }
+                
+                // Título da seção
+                const sectionTitle = section.querySelector('.section-title').textContent;
+                const sectionCounter = section.querySelector('.section-counter').textContent;
+                
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.setTextColor(102, 126, 234); // Cor roxa
+                doc.text(sectionTitle, margin, yPosition);
+                doc.text(sectionCounter, pageWidth - margin - 20, yPosition, { align: 'right' });
+                yPosition += lineHeight;
+                
+                // Itens da seção
+                const items = section.querySelectorAll('.checkbox-item');
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(0);
+                
+                items.forEach(item => {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    const label = item.querySelector('label');
+                    const isChecked = checkbox.checked;
+                    
+                    // Verificar se precisa de nova página
+                    if (yPosition > pageHeight - 20) {
+                        doc.addPage();
+                        yPosition = margin;
+                    }
+                    
+                    // Desenhar checkbox
+                    const boxSize = 4;
+                    doc.setDrawColor(150);
+                    doc.rect(margin, yPosition - 3, boxSize, boxSize);
+                    
+                    // Marcar se estiver checked
+                    if (isChecked) {
+                        doc.setFillColor(102, 126, 234);
+                        doc.rect(margin + 0.5, yPosition - 2.5, boxSize - 1, boxSize - 1, 'F');
+                    }
+                    
+                    // Texto do item
+                    let labelText = label.textContent.trim();
+                    // Remover tags do texto
+                    labelText = labelText.replace(/estratégica|diretoria|RFP/gi, '').trim();
+                    
+                    // Quebrar texto longo
+                    const maxWidth = pageWidth - margin * 2 - 10;
+                    const lines = doc.splitTextToSize(labelText, maxWidth);
+                    
+                    doc.setTextColor(isChecked ? 150 : 0);
+                    lines.forEach((line, lineIndex) => {
+                        if (lineIndex === 0) {
+                            doc.text(line, margin + 7, yPosition);
+                        } else {
+                            yPosition += lineHeight;
+                            if (yPosition > pageHeight - 20) {
+                                doc.addPage();
+                                yPosition = margin;
+                            }
+                            doc.text(line, margin + 7, yPosition);
+                        }
+                    });
+                    
+                    yPosition += lineHeight;
+                });
+                
+                yPosition += 5; // Espaço entre seções
+            });
+            
+            // Rodapé na última página
+            const totalPages = doc.internal.pages.length - 1;
+            for (let i = 1; i <= totalPages; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150);
+                doc.text(`Página ${i} de ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+            }
+            
+            // Salvar PDF
+            const fileName = `Checklist_Internalizacao_${now.toLocaleDateString('pt-BR').replace(/\//g, '-')}_${now.getHours()}h${now.getMinutes()}.pdf`;
+            doc.save(fileName);
+            
+            alert('Progresso salvo e PDF gerado com sucesso!');
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('checklistProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                Object.keys(progress).forEach(id => {
+                    const checkbox = document.getElementById(id);
+                    if (checkbox) {
+                        checkbox.checked = progress[id];
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
